@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user appearance and ad-free plan preferences stored under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the profile section."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "DARK", "LIGHT"],
+          "description": "Preferred UI color theme."
+        },
+        "premiumActive": {
+          "type": "boolean",
+          "description": "Whether the ad-free preview tier is active."
+        },
+        "premiumPlan": {
+          "type": "string",
+          "enum": ["NONE", "MONTHLY", "YEARLY"],
+          "description": "Selected subscription plan identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "themeMode", "premiumActive", "premiumPlan", "createdAt", "updatedAt"]
+    },
+    "FavoriteWallpaper": {
+      "title": "FavoriteWallpaper",
+      "description": "A wallpaper bookmarked by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID."
+        },
+        "wallpaperId": {
+          "type": "string",
+          "description": "Stable identifier of the favorited wallpaper."
+        },
+        "title": {
+          "type": "string",
+          "description": "Wallpaper title."
+        },
+        "category": {
+          "type": "string",
+          "description": "Wallpaper category name."
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["HD", "4K"],
+          "description": "Resolution badge."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["BUNDLED", "AI_GENERATED"],
+          "description": "Origin of the wallpaper asset."
+        },
+        "sourceRef": {
+          "type": "string",
+          "description": "Bundled key or local generated file name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "wallpaperId", "title", "category", "resolution", "sourceType", "sourceRef", "createdAt", "updatedAt"]
+    },
+    "GeneratedWallpaperRecord": {
+      "title": "GeneratedWallpaperRecord",
+      "description": "Metadata for daily AI-generated wallpapers created via Firebase AI Logic.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Generated wallpaper title."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category for which this wallpaper was generated."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Prompt used for generation."
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["HD", "4K"],
+          "description": "Target resolution tier."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Daily drop date in YYYY-MM-DD format."
+        },
+        "localFileName": {
+          "type": "string",
+          "description": "File name saved under app internal files directory."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 search tags for the wallpaper."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "category", "prompt", "resolution", "dateKey", "localFileName", "tags", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserPreferences",
+      "description": "Per-user theme and ad-free plan preferences."
+    },
+    "/users/{userId}/favorites/{wallpaperId}": {
+      "schema": "FavoriteWallpaper",
+      "description": "Per-user saved favorite wallpapers."
+    },
+    "/users/{userId}/daily_wallpapers/{wallpaperId}": {
+      "schema": "GeneratedWallpaperRecord",
+      "description": "Per-user metadata for daily AI-generated wallpapers."
+    }
+  }
+}

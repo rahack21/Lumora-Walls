@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.themeMode in ['SYSTEM', 'DARK', 'LIGHT'] &&
+             data.premiumActive is bool &&
+             data.premiumPlan in ['NONE', 'MONTHLY', 'YEARLY'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFavoriteWallpaper(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.wallpaperId is string && data.wallpaperId.size() >= 1 && data.wallpaperId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.resolution in ['HD', '4K'] &&
+             data.sourceType in ['BUNDLED', 'AI_GENERATED'] &&
+             data.sourceRef is string && data.sourceRef.size() >= 1 && data.sourceRef.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGeneratedWallpaper(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 500 &&
+             data.resolution in ['HD', '4K'] &&
+             data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.localFileName is string && data.localFileName.size() >= 1 && data.localFileName.size() <= 180 &&
+             data.tags is list && data.tags.size() <= 8 && (data.tags.size() == 0 || data.tags[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Per-user preferences document
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'themeMode', 'premiumActive', 'premiumPlan', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'themeMode', 'premiumActive', 'premiumPlan', 'createdAt', 'updatedAt']) &&
+                       isValidUserPreferences(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserPreferences(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'themeMode', 'premiumActive', 'premiumPlan', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Favorites subcollection
+      match /favorites/{wallpaperId} {
+        allow get: if isOwner(userId) && isValidId(wallpaperId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(wallpaperId) &&
+                         incoming().wallpaperId == wallpaperId &&
+                         incoming().keys().hasAll(['userId', 'wallpaperId', 'title', 'category', 'resolution', 'sourceType', 'sourceRef', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'wallpaperId', 'title', 'category', 'resolution', 'sourceType', 'sourceRef', 'createdAt', 'updatedAt']) &&
+                         isValidFavoriteWallpaper(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(wallpaperId) &&
+                         isValidFavoriteWallpaper(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().wallpaperId == existing().wallpaperId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'resolution', 'sourceType', 'sourceRef', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(wallpaperId);
+      }
+
+      // Daily AI-generated wallpaper metadata subcollection
+      match /daily_wallpapers/{wallpaperId} {
+        allow get: if isOwner(userId) && isValidId(wallpaperId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(wallpaperId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'prompt', 'resolution', 'dateKey', 'localFileName', 'tags', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'prompt', 'resolution', 'dateKey', 'localFileName', 'tags', 'createdAt', 'updatedAt']) &&
+                         isValidGeneratedWallpaper(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(wallpaperId) &&
+                         isValidGeneratedWallpaper(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'resolution', 'tags', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(wallpaperId);
+      }
+    }
+  }
+}

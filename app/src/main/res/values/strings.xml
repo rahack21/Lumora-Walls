@@ -1,0 +1,92 @@
+<resources>
+    <string name="app_name">Lumora Walls</string>
+
+    <!-- Navigation -->
+    <string name="nav_discover">Discover</string>
+    <string name="nav_daily_ai">Daily AI</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth -->
+    <string name="auth_tagline">Curated HD &amp; 4K art.\nFive fresh drops, daily.</string>
+    <string name="auth_subtitle">Sign in with Google to unlock daily AI-generated wallpapers and sync your favorites across devices.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_feature_daily">5 Daily Drops / Category</string>
+    <string name="auth_feature_4k">HD &amp; 4K AMOLED</string>
+    <string name="auth_feature_sync">Cloud Favorites</string>
+
+    <!-- Discover -->
+    <string name="search_placeholder">Search 4K wallpapers, mood, tags…</string>
+    <string name="daily_drop_badge">TODAY\'S DROP</string>
+    <string name="daily_drop_cta">Generate 5 New</string>
+    <string name="ad_free_banner_title">Go Ad-Free with Lumora Pro</string>
+    <string name="ad_free_banner_subtitle">No ads • Unlimited 4K drops • Cloud sync</string>
+    <string name="ad_free_banner_cta">Upgrade</string>
+    <string name="empty_search_title">No wallpapers matched</string>
+    <string name="empty_search_hint">Try a different keyword or generate 5 fresh AI wallpapers for this category.</string>
+
+    <!-- Daily AI Studio -->
+    <string name="studio_title">Daily AI Studio</string>
+    <string name="studio_subtitle">Generate 5 brand-new wallpapers per category every day, curated and saved to your vault.</string>
+    <string name="studio_generate_five">Generate 5 for Today</string>
+    <string name="studio_generating_progress">Generating wallpaper %1$d of %2$d…</string>
+    <string name="studio_planning_prompts">Designing 5 unique art directions…</string>
+    <string name="studio_retry">Retry</string>
+    <string name="studio_quota_complete">Today\'s 5/5 complete</string>
+    <string name="studio_generated_count">%1$d / 5 today</string>
+    <string name="studio_empty_history">Your daily AI vault is empty. Pick a category above and tap Generate 5 for Today.</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_empty_title">No saved wallpapers yet</string>
+    <string name="favorites_empty_hint">Tap the heart on any HD or 4K wallpaper to keep it synced here.</string>
+    <string name="favorites_explore_cta">Explore Gallery</string>
+
+    <!-- Detail & Actions -->
+    <string name="action_download">Download</string>
+    <string name="action_set_wallpaper">Set Wallpaper</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Remove favorite</string>
+    <string name="action_back">Back</string>
+    <string name="action_preview_clock">Lock screen preview</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+    <string name="set_sheet_title">Apply Wallpaper</string>
+    <string name="set_home_screen">Home screen</string>
+    <string name="set_lock_screen">Lock screen</string>
+    <string name="set_both_screens">Home &amp; lock screen</string>
+    <string name="msg_wallpaper_applied">Wallpaper applied successfully</string>
+    <string name="msg_wallpaper_saved">Saved to Pictures/Lumora Walls</string>
+    <string name="msg_wallpaper_failed">Could not apply wallpaper</string>
+    <string name="msg_download_failed">Could not save wallpaper</string>
+
+    <!-- Profile & Premium -->
+    <string name="profile_title">Profile &amp; Pro</string>
+    <string name="profile_sign_out">Sign Out</string>
+    <string name="appearance_section">Appearance</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="premium_section_title">Lumora Pro</string>
+    <string name="premium_active_badge">PRO ACTIVE</string>
+    <string name="premium_ad_free_active">Ad-free experience enabled for this account.</string>
+    <string name="premium_plan_monthly">Monthly</string>
+    <string name="premium_plan_monthly_price">₹99 / mo</string>
+    <string name="premium_plan_yearly">Yearly</string>
+    <string name="premium_plan_yearly_price">₹699 / yr</string>
+    <string name="premium_plan_save">Save 42%</string>
+    <string name="premium_activate_preview">Activate Ad-Free Preview</string>
+    <string name="premium_deactivate_preview">Switch to Free Plan</string>
+    <string name="premium_billing_note">Subscription checkout is a local/cloud preview state ready for Google Play Billing integration.</string>
+
+    <!-- Resolution -->
+    <string name="resolution_hd">HD</string>
+    <string name="resolution_4k">4K</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_search">Search wallpapers</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_toggle_theme">Toggle dark mode</string>
+    <string name="cd_premium_badge">Lumora Pro subscription</string>
+    <string name="cd_app_logo">Lumora Walls emblem</string>
+</resources>

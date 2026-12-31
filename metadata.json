@@ -1,0 +1,6 @@
+{
+  "name": "Lumora Walls",
+  "description": "Category-wise HD & 4K wallpaper app with daily AI-generated drops, download & set wallpaper tools, search, favorites, dark mode, and ad-free premium subscription.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
