@@ -48,6 +48,20 @@ jobs:
             fi
           fi
 
+      - name: Configure google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Loaded app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          elif [ -f app/google-services.json ]; then
+            echo "Using app/google-services.json committed in repository."
+          else
+            echo "::warning::app/google-services.json is missing. Add GOOGLE_SERVICES_JSON secret in GitHub repo settings for live Google Sign-In, Firestore, and AI features. Using a CI placeholder so the APK build completes."
+            printf '%s\n' '{"project_info":{"project_number":"000000000000","project_id":"placeholder-ci-build","storage_bucket":"placeholder-ci-build.firebasestorage.app"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000000000","android_client_info":{"package_name":"com.aistudio.lumorawalls.kqxpmr"}},"oauth_client":[{"client_id":"000000000000-placeholder.apps.googleusercontent.com","client_type":3}],"api_key":[{"current_key":"AIzaSyPlaceholderForCiBuildOnly0000000"}],"services":{"appinvite_service":{"other_platform_oauth_client":[{"client_id":"000000000000-placeholder.apps.googleusercontent.com","client_type":3}]}}}],"configuration_version":"1"}' > app/google-services.json
+          fi
+
       - name: Build Debug APK
         run: |
           if [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
