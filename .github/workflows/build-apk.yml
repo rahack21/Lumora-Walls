@@ -36,17 +36,29 @@ jobs:
           fi
 
       - name: Ensure debug keystore exists
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
-            else
-              keytool -genkeypair -v -keystore debug.keystore \
-                -storepass android -alias androiddebugkey -keypass android \
-                -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > debug.keystore
+            echo "Loaded debug.keystore from DEBUG_KEYSTORE_BASE64 secret."
+          elif [ -f debug.keystore ]; then
+            echo "Using existing debug.keystore."
+          elif [ -f debug.keystore.base64 ]; then
+            tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
+            echo "Decoded debug.keystore from debug.keystore.base64 in repo."
+          else
+            echo "::warning::No DEBUG_KEYSTORE_BASE64 secret or debug.keystore.base64 found! Generating a new keystore — Google Sign-In will fail until its SHA-1/SHA-256 is registered in Firebase or DEBUG_KEYSTORE_BASE64 secret is added."
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
+          SHA1=$(keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | awk -F'SHA1: ' '/SHA1:/{print $2; exit}')
+          SHA256=$(keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | awk -F'SHA256: ' '/SHA256:/{print $2; exit}')
+          echo "APK Signing SHA-1:   $SHA1"
+          echo "APK Signing SHA-256: $SHA256"
+          echo "SIGNING_SHA1_NORM=$(printf '%s' "$SHA1" | tr -d ':[:space:]' | tr 'A-F' 'a-f')" >> "$GITHUB_ENV"
 
       - name: Configure google-services.json
         env:
@@ -61,6 +73,30 @@ jobs:
             echo "::warning::app/google-services.json is missing. Add GOOGLE_SERVICES_JSON secret in GitHub repo settings for live Google Sign-In, Firestore, and AI features. Using a CI placeholder so the APK build completes."
             printf '%s\n' '{"project_info":{"project_number":"000000000000","project_id":"placeholder-ci-build","storage_bucket":"placeholder-ci-build.firebasestorage.app"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000000000","android_client_info":{"package_name":"com.aistudio.lumorawalls.kqxpmr"}},"oauth_client":[{"client_id":"000000000000-placeholder.apps.googleusercontent.com","client_type":3}],"api_key":[{"current_key":"AIzaSyPlaceholderForCiBuildOnly0000000"}],"services":{"appinvite_service":{"other_platform_oauth_client":[{"client_id":"000000000000-placeholder.apps.googleusercontent.com","client_type":3}]}}}],"configuration_version":"1"}' > app/google-services.json
           fi
+
+          python3 - <<'PY'
+          import json, os, sys
+          target_pkg = "com.aistudio.lumorawalls.kqxpmr"
+          sha1_norm = os.environ.get("SIGNING_SHA1_NORM", "").lower()
+          try:
+              data = json.load(open("app/google-services.json"))
+          except Exception as e:
+              print(f"::error::app/google-services.json is invalid JSON: {e}")
+              sys.exit(1)
+          clients = [c for c in data.get("client", []) if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == target_pkg]
+          if not clients:
+              print(f"::warning::Package {target_pkg} not found in app/google-services.json")
+          else:
+              hashes = [
+                  oc.get("android_info", {}).get("certificate_hash", "").lower()
+                  for oc in clients[0].get("oauth_client", [])
+                  if oc.get("client_type") == 1
+              ]
+              if sha1_norm and sha1_norm not in hashes:
+                  print(f"::warning::Signing SHA-1 ({sha1_norm}) does NOT match certificate_hash in app/google-services.json ({hashes}). Add DEBUG_KEYSTORE_BASE64 secret from AI Studio's debug.keystore.base64 OR register the printed SHA-1 in Firebase Console and update GOOGLE_SERVICES_JSON!")
+              else:
+                  print("Verified: APK signing SHA-1 matches app/google-services.json!")
+          PY
 
       - name: Build Debug APK
         run: |
